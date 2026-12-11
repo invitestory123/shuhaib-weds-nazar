@@ -9,13 +9,18 @@
 <title>Shuhaib &amp; Fathima | A Wedding Invitation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="silver.css">
-<link rel="preload" href="monsoon.webp" as="image">
-<link rel="preload" href="drawing.webp" as="image">
+<link rel="preload" href="couple-drawing.webp" as="image">
 <script src="silver.js" defer></script>
 </head>
 <body>
+<audio id="bgm" src="bgm.mp3" loop preload="metadata"></audio>
+<button type="button" class="bgm-toggle" id="bgm-toggle" aria-label="Toggle background music" hidden>
+ <span class="bgm-dot" aria-hidden="true"></span>
+ <span id="bgm-label">Music Off</span>
+</button>
+
 <div class="table" id="cover">
  <img src="linen.webp" alt="" class="table-photo" fetchpriority="high">
  <div class="cover-frame" aria-hidden="true"></div>
@@ -52,9 +57,8 @@
 <main id="invite" hidden>
  <section class="cinema" aria-labelledby="cinema-title">
   <div class="scene" aria-hidden="true">
-   <img class="film" src="monsoon.webp" alt="">
-   <div class="sketch"></div>
-   <div class="rain"></div>
+   <img class="film sketch-bg" src="couple-drawing.webp" alt="">
+   <div class="sketch-paper"></div>
    <div class="grade"></div>
   </div>
   <div class="cinema-meta tiny"><i></i> The wedding of <i></i></div>
@@ -113,12 +117,44 @@
 
    <div class="details-divider" aria-hidden="true"><span>✧</span></div>
 
+   <div class="countdown-block" aria-label="Countdown to the wedding">
+    <div class="tiny"><i></i> Counting down to forever <i></i></div>
+    <div class="countdown-grid" id="countdown">
+     <div class="cd-item"><strong id="cd-days">--</strong><span>Days</span></div>
+     <div class="cd-item"><strong id="cd-hours">--</strong><span>Hours</span></div>
+     <div class="cd-item"><strong id="cd-mins">--</strong><span>Minutes</span></div>
+     <div class="cd-item"><strong id="cd-secs">--</strong><span>Seconds</span></div>
+    </div>
+   </div>
+
+   <div class="details-divider" aria-hidden="true"><span>✧</span></div>
+
    <div class="venue-block" aria-label="Wedding venue">
     <div class="tiny"><i></i> The Venue <i></i></div>
     <h3>CAM Convention Center</h3>
     <p class="venue-place">Munnamkutty</p>
     <p class="venue-date">08 August 2027</p>
     <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=CAM+Convention+Centre+Moonamkutty+Kattanam+Kayamkulam" target="_blank" rel="noopener noreferrer">Open in Google Maps <span aria-hidden="true">↗</span></a>
+   </div>
+
+   <div class="details-divider" aria-hidden="true"><span>✧</span></div>
+
+   <div class="rsvp-block" aria-label="WhatsApp RSVP">
+    <div class="tiny"><i></i> RSVP <i></i></div>
+    <h3>Kindly Reply</h3>
+    <p class="rsvp-sub">Let us know if you will be joining us via WhatsApp.</p>
+    <div class="rsvp-form">
+     <input type="text" id="rsvp-name" placeholder="Your name (optional)" aria-label="Your name">
+     <select id="rsvp-guests" aria-label="Number of guests">
+      <option value="1 guest">1 Guest</option>
+      <option value="2 guests" selected>2 Guests</option>
+      <option value="3 guests">3 Guests</option>
+      <option value="4 guests">4 Guests</option>
+      <option value="family">With Family</option>
+     </select>
+    </div>
+    <a class="rsvp-btn" id="rsvp-link" href="https://wa.me/971523840840?text=Assalamu%20Alaikum!%20We%20are%20delighted%20to%20RSVP%20for%20Shuhaib%20%26%20Fathima%E2%80%99s%20wedding%20on%2008%20August%202027." target="_blank" rel="noopener noreferrer">RSVP on WhatsApp <span aria-hidden="true">↗</span></a>
+    <p class="rsvp-number">+971 52 384 0840</p>
    </div>
   </div>
  </section>
@@ -131,6 +167,6 @@
  </footer>
 </main>
 
-<noscript><p style="text-align:center">You’re invited to the wedding of Shuhaib Abdul Rahim &amp; Fathima Nazar on 08 August 2027 at CAM Convention Center, Munnamkutty.</p></noscript>
+<noscript><p style="text-align:center">You’re invited to the wedding of Shuhaib Abdul Rahim &amp; Fathima Nazar on 08 August 2027 at CAM Convention Center, Munnamkutty. RSVP via WhatsApp: +971 52 384 0840.</p></noscript>
 </body>
 </html>
