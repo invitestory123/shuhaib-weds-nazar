@@ -1,0 +1,26 @@
+(()=>{
+'use strict';
+const q=id=>document.getElementById(id),cover=q('cover'),invite=q('invite'),slide=q('slide'),canvas=q('glass'),fallback=q('show'),paper=q('date-paper'),live=q('announcement');
+const ctx=canvas.getContext('2d',{willReadFrequently:true}),rm=matchMedia('(prefers-reduced-motion:reduce)');
+let moving=null,drawing=null,muteClick=0,opening=false,cleared=false,count=0,marked=false;
+const home=()=>scrollTo({top:0,behavior:'instant'});
+function open(){if(opening||cover.hidden)return;opening=true;cover.classList.add('unseal');setTimeout(()=>{cover.hidden=true;invite.hidden=false;home();invite.classList.add('playing');q('cinema-title').focus({preventScroll:true});paint();opening=false;},rm.matches?0:1920);}
+slide.addEventListener('click',e=>{if(e.detail===0||Date.now()>muteClick)open();});
+slide.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;moving={id:e.pointerId,x:e.clientX,p:0,max:slide.clientWidth-55};slide.classList.add('drag');slide.setPointerCapture(e.pointerId)});
+slide.addEventListener('pointermove',e=>{if(moving?.id!==e.pointerId)return;moving.p=Math.max(0,Math.min(moving.max,e.clientX-moving.x));slide.style.setProperty('--x',moving.p+'px')});
+function finish(e,ok){if(moving?.id!==e.pointerId)return;const {max,p,x}=moving,d=Math.max(p,e.clientX-x);moving=null;slide.classList.remove('drag');if(ok&&d>max*.64){slide.style.setProperty('--x',max+'px');open();return}if(!ok||Math.abs(d)>7)muteClick=Date.now()+600;slide.style.setProperty('--x','0px')}
+slide.addEventListener('pointerup',e=>finish(e,true));slide.addEventListener('pointercancel',e=>finish(e,false));
+function paint(){if(!ctx||invite.hidden||cleared)return;const {width:w,height:h}=canvas.getBoundingClientRect(),dpi=Math.min(devicePixelRatio||1,2);if(!w||!h)return;const cw=Math.round(w*dpi),ch=Math.round(h*dpi);if(marked&&canvas.width===cw&&canvas.height===ch)return;marked=false;count=0;canvas.width=cw;canvas.height=ch;ctx.setTransform(dpi,0,0,dpi,0,0);ctx.globalCompositeOperation='source-over';const g=ctx.createLinearGradient(0,h,w,0);g.addColorStop(0,'#a09f9f');g.addColorStop(.47,'#e8e6e2');g.addColorStop(1,'#c3c5c6');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ let seed=321;const rand=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296};
+ for(let i=0;i<200;i++){const x=rand()*w,y=rand()*h,r=rand()*1.55+.35;ctx.beginPath();ctx.ellipse(x,y,r,r*1.27,0,0,Math.PI*2);ctx.fillStyle=i%3?'#ffffff48':'#55555c32';ctx.fill()}
+ ctx.strokeStyle='#f9f9f9a0';ctx.strokeRect(7.5,7.5,w-15,h-15);ctx.fillStyle='#333236';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='italic 24px Georgia';ctx.fillText('Brush away the mist',w/2,h/2);
+}
+function reveal(){if(cleared)return;cleared=true;canvas.classList.add('revealed');paper.removeAttribute('aria-hidden');fallback.classList.add('used');live.textContent='Wedding date: 8 August 2027.';}
+function erase(e,start){if(!ctx||cleared)return;const r=canvas.getBoundingClientRect(),p={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};ctx.globalCompositeOperation='destination-out';ctx.lineWidth=46;ctx.lineCap='round';ctx.strokeStyle='#000';ctx.beginPath();ctx.moveTo(start?p.x+.02:drawing.x,start?p.y:drawing.y);ctx.lineTo(p.x,p.y);ctx.stroke();drawing=p;marked=true;if(++count%5===0){const {width:w,height:h}=canvas,data=ctx.getImageData(0,0,w,h).data;let holes=0,n=0;for(let y=8;y<h;y+=13)for(let x=8;x<w;x+=13){n++;if(data[(y*w+x)*4+3]<32)holes++}if(holes/n>.34)reveal();}}
+canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;canvas.setPointerCapture(e.pointerId);erase(e,true)});
+canvas.addEventListener('pointermove',e=>{if(drawing?.id===e.pointerId)erase(e,false)});for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,()=>drawing=null);
+fallback.addEventListener('click',reveal);
+q('again').addEventListener('click',()=>{invite.hidden=true;cover.hidden=false;invite.classList.remove('playing');cover.classList.remove('unseal');slide.style.setProperty('--x','0px');muteClick=0;cleared=false;marked=false;drawing=null;canvas.classList.remove('revealed');paper.setAttribute('aria-hidden','true');fallback.classList.remove('used');live.textContent='';home();slide.focus({preventScroll:true});if(!ctx)reveal();});
+document.querySelector('.to-date').addEventListener('click',e=>{e.preventDefault();q('date').scrollIntoView({behavior:rm.matches?'auto':'smooth'});});
+new ResizeObserver(paint).observe(canvas);if(!ctx){canvas.hidden=true;reveal();}
+})();
