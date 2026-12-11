@@ -21,6 +21,6 @@ canvas.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;c
 canvas.addEventListener('pointermove',e=>{if(drawing?.id===e.pointerId)erase(e,false)});for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,()=>drawing=null);
 fallback.addEventListener('click',reveal);
 q('again').addEventListener('click',()=>{invite.hidden=true;cover.hidden=false;invite.classList.remove('playing');cover.classList.remove('unseal');slide.style.setProperty('--x','0px');muteClick=0;cleared=false;marked=false;drawing=null;canvas.classList.remove('revealed');paper.setAttribute('aria-hidden','true');fallback.classList.remove('used');live.textContent='';home();slide.focus({preventScroll:true});if(!ctx)reveal();});
-document.querySelector('.to-date').addEventListener('click',e=>{e.preventDefault();q('date').scrollIntoView({behavior:rm.matches?'auto':'smooth'});});
+for(const a of document.querySelectorAll('a[href^="#"]'))a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(!t)return;e.preventDefault();t.scrollIntoView({behavior:rm.matches?'auto':'smooth'});});
 new ResizeObserver(paint).observe(canvas);if(!ctx){canvas.hidden=true;reveal();}
 })();
