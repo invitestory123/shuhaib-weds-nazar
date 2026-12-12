@@ -1,30 +1,66 @@
 (()=>{
 'use strict';
 const q=id=>document.getElementById(id),cover=q('cover'),invite=q('invite'),slide=q('slide'),canvas=q('glass'),fallback=q('show'),paper=q('date-paper'),live=q('announcement');
-const bgm=q('bgm'),bgmBtn=q('bgm-toggle'),bgmLabel=q('bgm-label'),rsvpName=q('rsvp-name'),rsvpGuests=q('rsvp-guests'),rsvpLink=q('rsvp-link');
+const bgmBtn=q('bgm-toggle'),bgmLabel=q('bgm-label'),rsvpName=q('rsvp-name'),rsvpGuests=q('rsvp-guests'),rsvpLink=q('rsvp-link');
 const cdDays=q('cd-days'),cdHours=q('cd-hours'),cdMins=q('cd-mins'),cdSecs=q('cd-secs');
 const ctx=canvas.getContext('2d',{willReadFrequently:true}),rm=matchMedia('(prefers-reduced-motion:reduce)');
-let moving=null,drawing=null,muteClick=0,opening=false,cleared=false,count=0,marked=false,bgmReady=false;
+let moving=null,drawing=null,muteClick=0,opening=false,cleared=false,count=0,marked=false,ytPlayer=null,ytReady=false,wantPlay=false,isPlaying=false;
 const home=()=>scrollTo({top:0,behavior:'instant'});
 
-function syncBgmUi(){
- if(!bgmBtn||!bgm)return;
- const on=!bgm.paused;
- bgmBtn.classList.toggle('playing',on);
- bgmLabel.textContent=on?'Music On':'Music Off';
+function syncBgmUi(on){
+ isPlaying=!!on;
+ if(!bgmBtn)return;
+ bgmBtn.classList.toggle('playing',isPlaying);
+ bgmLabel.textContent=isPlaying?'Music On':'Music Off';
 }
-if(bgm&&bgmBtn){
- bgm.addEventListener('canplay',()=>{bgmReady=true;bgmBtn.hidden=false;syncBgmUi();});
- bgm.addEventListener('play',syncBgmUi);
- bgm.addEventListener('pause',syncBgmUi);
- bgmBtn.addEventListener('click',()=>{if(!bgmReady)return;if(bgm.paused)bgm.play().catch(()=>{});else bgm.pause();});
+function playBgm(){
+ wantPlay=true;
+ if(ytPlayer&&ytReady){
+  try{ytPlayer.unMute();ytPlayer.setVolume(85);ytPlayer.playVideo();}catch(_){}
+ }
 }
+function pauseBgm(){
+ wantPlay=false;
+ if(ytPlayer&&ytReady){
+  try{ytPlayer.pauseVideo();}catch(_){}
+ }
+ syncBgmUi(false);
+}
+if(bgmBtn){
+ bgmBtn.addEventListener('click',()=>{
+  if(isPlaying)pauseBgm();
+  else playBgm();
+ });
+}
+window.onYouTubeIframeAPIReady=function(){
+ const vars={autoplay:0,controls:0,disablekb:1,fs:0,loop:1,modestbranding:1,playlist:'6k6QTs7Ca6U',playsinline:1,rel:0};
+ if(location.protocol.startsWith('http'))vars.origin=location.origin;
+ ytPlayer=new YT.Player('bgm-player',{
+  videoId:'6k6QTs7Ca6U',
+  width:'1',
+  height:'1',
+  playerVars:vars,
+  events:{
+   onReady:()=>{ytReady=true;if(wantPlay)playBgm();},
+   onStateChange:e=>{
+    if(e.data===1)syncBgmUi(true);
+    else if(e.data===2)syncBgmUi(false);
+    else if(e.data===0&&wantPlay){try{ytPlayer.playVideo();}catch(_){}}
+   },
+   onError:()=>{syncBgmUi(false);}
+  }
+ });
+};
+const ytScript=document.createElement('script');
+ytScript.src='https://www.youtube.com/iframe_api';
+ytScript.async=true;
+document.head.appendChild(ytScript);
 
 function open(){
  if(opening||cover.hidden)return;
  opening=true;
  cover.classList.add('unseal');
- if(bgm&&bgmReady&&bgm.paused)bgm.play().catch(()=>{});
+ playBgm();
  setTimeout(()=>{
   cover.hidden=true;
   invite.hidden=false;

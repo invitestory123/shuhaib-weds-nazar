@@ -9,15 +9,15 @@
 <title>Shuhaib &amp; Fathima | A Wedding Invitation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600;1,700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="silver.css">
 <link rel="preload" href="monsoon.webp" as="image">
 <link rel="preload" href="drawing.webp" as="image">
 <script src="silver.js" defer></script>
 </head>
 <body>
-<audio id="bgm" src="bgm.mp3" loop preload="metadata"></audio>
-<button type="button" class="bgm-toggle" id="bgm-toggle" aria-label="Toggle background music" hidden>
+<div id="bgm-player" class="bgm-frame" aria-hidden="true"></div>
+<button type="button" class="bgm-toggle" id="bgm-toggle" aria-label="Toggle background music">
  <span class="bgm-dot" aria-hidden="true"></span>
  <span id="bgm-label">Music Off</span>
 </button>
